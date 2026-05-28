@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  slug: string;
+  readTime: number;
+  category: string;
+}
+
+const { title, description, date, slug, readTime, category } = Astro.props;
+
+const formattedDate = date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<a href={`/posts/${slug}/`} class="group block p-6 rounded-2xl bg-tan/50 dark:bg-brown/30 border border-sage/20 dark:border-sage/15 hover:shadow-md hover:border-sage/40 dark:hover:border-sage/30 transition-all">
+  
+  <div class="flex items-center gap-3 text-sm text-brown dark:text-sage mb-3">
+    <time datetime={date.toISOString().split('T')[0]}>{formattedDate}</time>
+    <span class="text-sage/50 dark:text-sage/30">·</span>
+    <span>{readTime} min read</span>
+  </div>
+
+  <h2 class="text-xl font-heading font-semibold text-dark dark:text-cream group-hover:text-brown dark:group-hover:text-sage transition-colors mb-2">
+    {title}
+  </h2>
+
+  <p class="text-dark/70 dark:text-cream/70 leading-relaxed">
+    {description}
+  </p>
+
+</a>

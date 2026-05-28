@@ -1,0 +1,32 @@
+<footer class="w-full mt-auto pt-16 pb-8 px-6">
+  <div class="max-w-4xl mx-auto border-t border-sage/20 dark:border-sage/15 pt-6">
+    
+    <!-- Back to top centered -->
+    <div class="flex justify-center mb-6">
+      <button
+        id="back-to-top"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm text-brown dark:text-sage border border-sage/30 dark:border-sage/20 hover:bg-tan/50 dark:hover:bg-brown/30 hover:text-dark dark:hover:text-cream transition-all cursor-pointer"
+      >
+        Back to top
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- About and copyright -->
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-brown dark:text-sage">
+      <a href="/about/" class="hover:text-dark dark:hover:text-cream hover:underline underline-offset-2 transition-colors">About</a>
+      <p class="text-sage/60 dark:text-sage/40">
+        © {new Date().getFullYear()} Metamorphous
+      </p>
+    </div>
+
+  </div>
+</footer>
+
+<script is:inline>
+  document.getElementById('back-to-top')?.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts
+    .filter((post) => !post.data.draft)
+    .map((post) => ({
+      params: { slug: post.id },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const readTime = Math.max(1, Math.ceil((post.body || '').split(/\s+/).length / 200));
+
+const formattedDate = post.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <main class="max-w-3xl mx-auto px-6 py-12 md:py-16">
+
+    <!-- Back link -->
+    
+    <a href={`/${post.data.category}/`} class="inline-flex items-center gap-1 text-brown dark:text-sage hover:text-dark dark:hover:text-cream transition-colors mb-8 text-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      Back to {post.data.category.charAt(0).toUpperCase() + post.data.category.slice(1)}
+    </a>
+
+    <!-- Post Header -->
+    <header class="mb-10">
+      <h1 class="text-3xl md:text-4xl font-heading font-bold text-dark dark:text-cream mb-4 leading-tight">
+        {post.data.title}
+      </h1>
+      <div class="flex items-center gap-3 text-sm text-brown dark:text-sage">
+        <time datetime={post.data.date.toISOString().split('T')[0]}>{formattedDate}</time>
+        <span class="text-sage/50 dark:text-sage/30">·</span>
+        <span>{readTime} min read</span>
+      </div>
+    </header>
+
+    <!-- Post Content -->
+<article class="
+      prose
+      prose-lg
+      max-w-none
+
+      text-dark/90 dark:text-cream/90
+
+      prose-headings:font-heading
+      prose-headings:text-dark prose-headings:dark:text-cream
+
+      prose-h2:text-2xl prose-h2:mt-10 prose-h2:mb-4
+      prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
+
+      prose-p:leading-relaxed prose-p:mb-4
+
+      prose-a:text-brown prose-a:dark:text-sage
+      prose-a:underline prose-a:underline-offset-2
+      prose-a:hover:text-dark prose-a:dark:hover:text-cream
+
+      prose-strong:text-dark prose-strong:dark:text-cream
+
+      prose-ul:my-4 prose-li:my-1
+      prose-ol:my-4
+
+      prose-blockquote:border-sage prose-blockquote:text-dark/80
+      prose-blockquote:dark:text-cream/80
+
+      prose-pre:rounded-xl prose-pre:border prose-pre:border-sage/20
+
+      prose-code:text-brown prose-code:dark:text-sage
+      prose-code:bg-tan prose-code:dark:bg-brown/40
+      prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
+
+      [&_pre_code]:text-inherit [&_pre_code]:bg-transparent
+      [&_pre_code]:p-0 [&_pre_code]:rounded-none
+
+      [&_img]:rounded-xl [&_img]:mx-auto [&_img]:max-w-full [&_img]:md:max-w-2xl
+    ">
+      <Content />
+    </article>
+
+  </main>
+</BaseLayout>

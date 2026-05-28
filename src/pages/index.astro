@@ -1,17 +1,60 @@
 ---
-
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <main class="max-w-3xl mx-auto px-6 py-16 md:py-24">
+    
+    <!-- Logo -->
+    <div class="flex justify-center mb-12 md:mb-16">
+      <img
+        src="/images/Logo_Light.png"
+        alt="Metamorphous logo"
+        class="block dark:hidden w-80 md:w-[32rem] h-auto"
+      />
+      <img
+        src="/images/Logo_Dark.png"
+        alt="Metamorphous logo"
+        class="hidden dark:block w-80 md:w-[32rem] h-auto"
+      />
+    </div>
+
+    <!-- Origin Story -->
+    <div class="space-y-6 text-base md:text-lg leading-relaxed text-dark/90 dark:text-cream/90">
+      
+      <p class="text-xl md:text-2xl font-heading font-medium text-dark dark:text-cream">
+        Hi, welcome to Metamorphous!
+      </p>
+
+      <p>
+    	This is not a blog focussed on a particular topic. It will mostly contain topics like security (in relation to software mostly), coffee, notes from youtube interviews or podcasts, and anything else I might have found fascinating and want to write about. It is right now divided broadly between two sections : casual and technical. Technical will mostly contain the technology/software related posts and casual will contain everything else.  This is a blog with no definite form or identity and it will keep evolving like the name "metamorphous" suggests.
+      </p>
+
+	   <blockquote class="border-l-4 border-sage pl-6 py-2 my-2 bg-tan/40 dark:bg-brown/20 rounded-r-lg">
+        <p class="font-heading italic text-lg md:text-xl text-dark dark:text-cream">
+          metamorphous
+        </p>
+        <p class="text-brown dark:text-sage text-sm md:text-base mt-1">
+          <span class="italic">/ˌmɛtəˈmɔːrfəs/</span> — adjective. Of or relating to metamorphosis; characterized by or subject to change in form, structure, or substance.
+        </p>
+      </blockquote>
+
+	  <p>
+		</p>
+      <p>
+		I am no expert in a single field, so if it is a full fledged deep dive or the broad coverage of a topic what you are looking for, metamorphous might not be the place to find it.       </p>
+
+      <p>
+		I got the inspiration for making something like this after coming across "learnmeabitcoin.com". I was really captured by how the author (Greg Walker) created such an elegant website for explaining something quite technical in quite the intuitive way. It actually made me want to read more rather than wanting to throw my laptop like when reading a textbook or academic paper.      </p>
+
+      <p>
+		Just a heads up, I will stay away from the AI paranoia. I choose to take the optimistic route for it. It is something that is going on and rather than speculate, I would like to take a positive stance and see how it pans out. I have found fear hasn't helped me out much, especially for things that are outside the control of me or anyone I know. This said, it does not mean I choose to stay ignorant and out of the loop, but rather just to take the news and progress in AI with a half glass full mindset.     
+	 </p>
+
+      <p>I hope you have fun reading something on here!</p>
+
+      <p class="font-heading text-lg text-dark dark:text-cream">Cheers!</p>
+    </div>
+
+  </main>
+</BaseLayout>

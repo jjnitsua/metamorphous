@@ -1,0 +1,67 @@
+---
+const currentPath = Astro.url.pathname;
+---
+
+<header class="w-full pt-5 px-5">
+  <nav class="max-w-5xl mx-auto px-8 py-4 flex items-center justify-between rounded-full bg-tan/70 dark:bg-brown/40 border border-sage/30 dark:border-sage/20 shadow-sm backdrop-blur-sm">
+    
+    <a href="/" class="text-2xl font-semibold text-dark dark:text-cream hover:text-brown dark:hover:text-sage transition-colors">
+      Metamorphous
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      <a href="/casual/" class:list={['text-lg transition-colors', currentPath.startsWith('/casual') ? 'text-dark dark:text-cream font-medium' : 'text-brown dark:text-sage hover:text-dark dark:hover:text-cream']}>
+        Casual
+      </a>
+      <a href="/technical/" class:list={['text-lg transition-colors', currentPath.startsWith('/technical') ? 'text-dark dark:text-cream font-medium' : 'text-brown dark:text-sage hover:text-dark dark:hover:text-cream']}>
+        Technical
+      </a>
+
+      <!-- Desktop Dark Mode Toggle -->
+      <button id="theme-toggle" class="flex items-center gap-2.5 cursor-pointer" aria-label="Toggle dark mode">
+        <svg class="w-5 h-5 text-brown dark:text-sage/50 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <div class="relative w-10 h-1.5 rounded-full bg-sage/40 dark:bg-sage/30">
+          <div class="absolute top-1/2 -translate-y-1/2 left-0 translate-x-0 dark:translate-x-5 w-5 h-5 rounded-full bg-brown dark:bg-cream shadow-sm transition-all duration-300"></div>
+        </div>
+        <svg class="w-5 h-5 text-sage/50 dark:text-cream transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-4 md:hidden">
+      <!-- Mobile Dark Mode Toggle -->
+      <button id="theme-toggle-mobile" class="flex items-center gap-2 cursor-pointer" aria-label="Toggle dark mode">
+        <svg class="w-4 h-4 text-brown dark:text-sage/50 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <div class="relative w-8 h-1 rounded-full bg-sage/40 dark:bg-sage/30">
+          <div class="absolute top-1/2 -translate-y-1/2 left-0 translate-x-0 dark:translate-x-4 w-4 h-4 rounded-full bg-brown dark:bg-cream shadow-sm transition-all duration-300"></div>
+        </div>
+        <svg class="w-4 h-4 text-sage/50 dark:text-cream transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+
+      <button id="menu-toggle" class="p-2 rounded-full hover:bg-cream/50 dark:hover:bg-dark/30 transition-colors" aria-label="Toggle menu">
+        <svg id="menu-open-icon" class="w-7 h-7 text-dark dark:text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="menu-close-icon" class="w-7 h-7 hidden text-dark dark:text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden md:hidden max-w-5xl mx-auto mt-2 px-6 py-4 flex flex-col gap-4 rounded-2xl bg-tan/70 dark:bg-brown/40 border border-sage/30 dark:border-sage/20 shadow-sm backdrop-blur-sm">
+    <a href="/casual/" class:list={['text-lg transition-colors', currentPath.startsWith('/casual') ? 'text-dark dark:text-cream font-medium' : 'text-brown dark:text-sage hover:text-dark dark:hover:text-cream']}>
+      Casual
+    </a>
+    <a href="/technical/" class:list={['text-lg transition-colors', currentPath.startsWith('/technical') ? 'text-dark dark:text-cream font-medium' : 'text-brown dark:text-sage hover:text-dark dark:hover:text-cream']}>
+      Technical
+    </a>
+  </div>
+</header>
