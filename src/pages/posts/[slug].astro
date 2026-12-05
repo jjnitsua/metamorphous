@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { getSeriesContext } from '../../lib/series';
+import { getReadTime } from '../../lib/readTime';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
@@ -15,7 +17,8 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const readTime = Math.max(1, Math.ceil((post.body || '').split(/\s+/).length / 200));
+const readTime = getReadTime(post.body || '');
+const seriesCtx = await getSeriesContext(post);
 
 const formattedDate = post.data.date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -46,6 +49,11 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
         <span class="text-sage/50 dark:text-sage/30">·</span>
         <span>{readTime} min read</span>
       </div>
+      {seriesCtx && (
+        <a href={`/series/${seriesCtx.series.id}/`} class="inline-block mt-4 px-3 py-1 rounded-full border border-sage/30 text-sm text-brown dark:text-sage hover:border-sage/60 transition-colors">
+          Part {seriesCtx.part} of {seriesCtx.total} · {seriesCtx.series.data.title}
+        </a>
+      )}
     </header>
 
     <!-- Post Content -->
@@ -89,6 +97,21 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
     ">
       <Content />
     </article>
+
+    {seriesCtx && (
+      <nav class="mt-12 pt-6 border-t border-sage/30 flex justify-between gap-4 text-sm" aria-label="Series navigation">
+        {seriesCtx.prev ? (
+          <a href={`/posts/${seriesCtx.prev.id}/`} class="text-brown dark:text-sage hover:text-dark dark:hover:text-cream transition-colors">
+            ← Part {seriesCtx.part - 1}: {seriesCtx.prev.data.title}
+          </a>
+        ) : <span />}
+        {seriesCtx.next ? (
+          <a href={`/posts/${seriesCtx.next.id}/`} class="text-right text-brown dark:text-sage hover:text-dark dark:hover:text-cream transition-colors">
+            Part {seriesCtx.part + 1}: {seriesCtx.next.data.title} →
+          </a>
+        ) : <span />}
+      </nav>
+    )}
 
   </main>
 </BaseLayout>
