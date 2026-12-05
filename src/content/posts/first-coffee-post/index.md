@@ -5,7 +5,6 @@ date: 2025-03-18
 category: "casual"
 tags: []
 author: "austin"
-series: ""
 seriesOrder: null
 draft: false
 ---

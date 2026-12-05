@@ -2,15 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import { getCollection } from 'astro:content';
+import { getReadTime } from '../lib/readTime';
+import { getSeriesContext, getSectionSeries } from '../lib/series';
 
 const posts = (await getCollection('posts'))
   .filter((post) => post.data.category === 'casual' && !post.data.draft)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-function getReadTime(body: string): number {
-  const words = body.split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
+const postSeries = await Promise.all(posts.map((p) => getSeriesContext(p)));
+const sectionSeries = await getSectionSeries('casual');
 ---
 
 <BaseLayout title="Casual" description="Casual posts about coffee, culture, and curiosities">
@@ -25,13 +25,24 @@ function getReadTime(body: string): number {
       </p>
     </div>
 
+    {sectionSeries.length > 0 && (
+      <div class="mb-8 flex flex-wrap items-center gap-3 text-sm">
+        <span class="text-brown dark:text-sage">Series:</span>
+        {sectionSeries.map(({ series, count }) => (
+          <a href={`/series/${series.id}/`} class="px-3 py-1 rounded-full border border-sage/30 text-brown dark:text-sage hover:border-sage/60 hover:text-dark dark:hover:text-cream transition-colors">
+            {series.data.title} · {count} {count === 1 ? 'part' : 'parts'}
+          </a>
+        ))}
+      </div>
+    )}
+
     {posts.length === 0 ? (
       <p class="text-dark/60 dark:text-cream/60 text-lg">
         No posts yet — check back soon!
       </p>
     ) : (
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {posts.map((post) => (
+        {posts.map((post, i) => (
           <PostCard
             title={post.data.title}
             description={post.data.description}
@@ -39,6 +50,7 @@ function getReadTime(body: string): number {
             slug={post.id}
             readTime={getReadTime(post.body || '')}
             category={post.data.category}
+            series={postSeries[i] ? { title: postSeries[i].series.data.title, part: postSeries[i].part } : undefined}
           />
         ))}
       </div>
