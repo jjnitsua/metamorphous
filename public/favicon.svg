@@ -1,16 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="13" fill="#251913"/>
-  <g fill="#FFF8E8" stroke="#251913" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
-    <!-- base leaves -->
-    <path d="M32 55C23 59 12 57 7 50C17 49 27 50 32 55Z"/>
-    <path d="M32 55C41 59 52 57 57 50C47 49 37 50 32 55Z"/>
-    <!-- outer petals -->
-    <path d="M32 52C14 54 3 44 3 31C14 31 26 39 32 52Z"/>
-    <path d="M32 52C50 54 61 44 61 31C50 31 38 39 32 52Z"/>
-    <!-- middle petals -->
-    <path d="M32 52C17 48 11 34 16 17C27 22 33 35 32 52Z"/>
-    <path d="M32 52C47 48 53 34 48 17C37 22 31 35 32 52Z"/>
-    <!-- center petal -->
-    <path d="M32 52C21 41 22 21 32 5C42 21 43 41 32 52Z"/>
-  </g>
+  <defs>
+    <g id="l" fill="#FFF8E8" stroke="#251913" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M10 19C3 17 0 11 1 6C6 7 9 12 10 19Z"/>
+      <path d="M10 19C17 17 20 11 19 6C14 7 11 12 10 19Z"/>
+      <path d="M10 19C4 13 4 6 10 0C16 6 16 13 10 19Z"/>
+    </g>
+  </defs>
+  <use href="#l" transform="translate(2 30) scale(1.5)"/>
+  <use href="#l" transform="translate(32 30) scale(1.5)"/>
+  <use href="#l" transform="translate(17 5) scale(1.5)"/>
 </svg>
