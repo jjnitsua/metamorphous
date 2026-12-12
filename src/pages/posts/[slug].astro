@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
-import { getSeriesContext } from '../../lib/series';
+import { getSeriesContext, getSeriesPosts } from '../../lib/series';
+import PostEnding from '../../components/PostEnding.astro';
 import { getReadTime } from '../../lib/readTime';
 
 export async function getStaticPaths() {
@@ -19,6 +20,12 @@ const { Content } = await render(post);
 
 const readTime = getReadTime(post.body || '');
 const seriesCtx = await getSeriesContext(post);
+
+// Butterfly collection: only series posts that have quiz questions take part.
+const quizzed = seriesCtx
+  ? (await getSeriesPosts(seriesCtx.series.id)).filter((p) => (p.data.quiz ?? []).length > 0)
+  : [];
+const showEnding = !!seriesCtx && (post.data.quiz ?? []).length > 0;
 
 const formattedDate = post.data.date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -97,6 +104,16 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
     ">
       <Content />
     </article>
+
+    {showEnding && seriesCtx && (
+      <PostEnding
+        seriesId={seriesCtx.series.id}
+        seriesTitle={seriesCtx.series.data.title}
+        postId={post.id}
+        slots={quizzed.map((p) => ({ id: p.id, title: p.data.title }))}
+        quiz={post.data.quiz ?? []}
+      />
+    )}
 
     {seriesCtx && (
       <nav class="mt-12 pt-6 border-t border-sage/30 flex justify-between gap-4 text-sm" aria-label="Series navigation">

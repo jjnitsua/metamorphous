@@ -22,6 +22,17 @@ const posts = defineCollection({
     series: reference('series').optional(),
     seriesOrder: z.number().nullable().default(null),
     draft: z.boolean().default(false),
+    // Optional active-recall questions. Answering them unlocks a butterfly (series posts only).
+    quiz: z
+      .array(
+        z.object({
+          question: z.string(),
+          options: z.array(z.string()).min(2),
+          answer: z.number().int().min(0),
+          explanation: z.string(),
+        }),
+      )
+      .default([]),
   }),
 });
 

@@ -1,0 +1,133 @@
+---
+import CollectionShelf from './CollectionShelf.astro';
+import SeriesFinale from './SeriesFinale.astro';
+
+interface Props {
+  seriesId: string;
+  seriesTitle: string;
+  postId: string;
+  slots: { id: string; title: string }[];
+  quiz: { question: string; options: string[]; answer: number; explanation: string }[];
+}
+const { seriesId, seriesTitle, postId, slots, quiz } = Astro.props;
+---
+
+<section
+  class="post-ending mt-14 pt-8 border-t border-sage/30"
+  data-series={seriesId}
+  data-post={postId}
+>
+  <h2 class="text-2xl font-heading font-semibold text-dark dark:text-cream">
+    Active recall <span class="text-base font-normal text-brown dark:text-sage">(optional)</span>
+  </h2>
+  <p class="mt-2 text-dark/80 dark:text-cream/80">
+    Answer these to remember it better, and collect a butterfly!
+  </p>
+
+  <ol class="mt-6 space-y-7">
+    {quiz.map((q, qi) => (
+      <li class="quiz-q" data-answer={q.answer}>
+        <p class="font-medium text-dark dark:text-cream">{qi + 1}. {q.question}</p>
+        <div class="mt-3 grid gap-2">
+          {q.options.map((opt, oi) => (
+            <button
+              type="button"
+              data-option={oi}
+              class="quiz-option w-full text-left px-4 py-2.5 rounded-xl border border-sage/40 text-dark dark:text-cream enabled:hover:border-sage enabled:hover:bg-tan/60 dark:enabled:hover:bg-brown/30 transition-colors enabled:cursor-pointer"
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+        <p class="quiz-explain hidden mt-3 text-sm leading-relaxed text-dark/80 dark:text-cream/80 pl-4 border-l-2 border-sage">
+          <strong class="quiz-verdict text-dark dark:text-cream"></strong>
+          {q.explanation}
+        </p>
+      </li>
+    ))}
+  </ol>
+  <p class="quiz-status mt-5 text-sm text-brown dark:text-sage" aria-live="polite"></p>
+
+  <canvas
+    role="img"
+    aria-label="A caterpillar that turns into a butterfly when you click it"
+    class="w-full h-56 md:h-72 mt-6"
+    style="touch-action: pan-y;"
+  ></canvas>
+  <p class="stage-hint text-center text-sm italic text-brown dark:text-sage mt-2" aria-live="polite"></p>
+
+  <div class="mt-6 flex justify-center">
+    <CollectionShelf seriesId={seriesId} slots={slots} />
+  </div>
+
+  <SeriesFinale seriesId={seriesId} slugs={slots.map((s) => s.id)} title={seriesTitle} />
+</section>
+
+<script>
+  import { collect, getCollected } from '../scripts/collection';
+  import { createButterflyStage } from '../scripts/butterflyStage';
+
+  document.querySelectorAll<HTMLElement>('.post-ending').forEach((root) => {
+    const seriesId = root.dataset.series || '';
+    const postId = root.dataset.post || '';
+    const questions = Array.from(root.querySelectorAll<HTMLElement>('.quiz-q'));
+    const status = root.querySelector('.quiz-status') as HTMLElement;
+    const canvas = root.querySelector(':scope > canvas') as HTMLCanvasElement;
+    const hint = root.querySelector('.stage-hint') as HTMLElement;
+    const total = questions.length;
+    let answered = 0;
+
+    const alreadyHave = getCollected(seriesId).includes(postId);
+
+    const stage = createButterflyStage({
+      canvas,
+      hint,
+      locked: !alreadyHave,
+      onButterfly: () => {
+        if (collect(seriesId, postId)) {
+          status.textContent = 'Butterfly collected! It has been added to your collection below.';
+        }
+      },
+    });
+
+    if (alreadyHave) {
+      status.textContent = 'You already collected this butterfly. Feel free to try the questions again.';
+    } else {
+      status.textContent = `0 of ${total} answered`;
+    }
+
+    questions.forEach((q) => {
+      const correct = Number(q.dataset.answer);
+      const options = Array.from(q.querySelectorAll<HTMLButtonElement>('.quiz-option'));
+      let done = false;
+
+      options.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          const right = idx === correct;
+          options.forEach((b, j) => {
+            b.disabled = true;
+            if (j === correct) b.classList.add('border-sage', right ? 'bg-sage/30' : 'bg-sage/20');
+            else if (j === idx) b.classList.add('border-brown/60', 'bg-brown/10', 'dark:bg-brown/30');
+            else b.classList.add('opacity-60');
+          });
+          const explain = q.querySelector('.quiz-explain') as HTMLElement;
+          const verdict = q.querySelector('.quiz-verdict') as HTMLElement;
+          verdict.textContent = right
+            ? 'Correct! '
+            : `Not quite, the answer is "${options[correct].textContent?.trim()}". `;
+          explain.classList.remove('hidden');
+
+          answered++;
+          if (answered === total) {
+            if (!alreadyHave) status.textContent = 'All answered. Now click the caterpillar!';
+            stage.setLocked(false);
+          } else if (!alreadyHave) {
+            status.textContent = `${answered} of ${total} answered`;
+          }
+        });
+      });
+    });
+  });
+</script>

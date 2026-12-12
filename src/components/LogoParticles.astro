@@ -1,0 +1,230 @@
+---
+// Interactive logo: the Metamorphous logo is sampled into particles that
+// assemble on load, scatter from the cursor/finger, burst on tap, and
+// burst + recolor when the theme is toggled.
+interface Props {
+  src?: string;
+}
+const { src = '/images/Logo_Light.png' } = Astro.props;
+---
+
+<div class="logo-particles flex justify-center mb-12 md:mb-16" data-src={src}>
+  <canvas
+    role="img"
+    aria-label="Metamorphous logo"
+    class="w-80 md:w-[32rem] max-w-full"
+    style="touch-action: pan-y; aspect-ratio: 19 / 8;"
+  ></canvas>
+  <noscript>
+    <img src="/images/Logo_Light.png" alt="Metamorphous logo" class="block dark:hidden w-80 md:w-[32rem] h-auto" />
+    <img src="/images/Logo_Dark.png" alt="Metamorphous logo" class="hidden dark:block w-80 md:w-[32rem] h-auto" />
+  </noscript>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.logo-particles');
+  const canvas = root?.querySelector('canvas') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+
+  if (root && canvas && ctx) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const MAX_PARTICLES = 26000;
+    const INK_LIGHT = [37, 25, 19]; // dark  (#251913) on light theme
+    const INK_DARK = [255, 248, 232]; // cream (#FFF8E8) on dark theme
+
+    const isDark = () => document.documentElement.classList.contains('dark');
+
+    // Particle state in flat typed arrays for speed.
+    let n = 0;
+    let hx: Float32Array, hy: Float32Array; // home, normalized 0..1
+    let px: Float32Array, py: Float32Array; // position, css px
+    let vx: Float32Array, vy: Float32Array;
+    let stiff: Float32Array; // per-particle spring strength (organic feel)
+    let aspect = 19 / 8;
+    let w = 0, h = 0, dpr = 1, size = 1.2;
+
+    let fromColor = isDark() ? INK_DARK : INK_LIGHT;
+    let toColor = fromColor;
+    let mix = 1;
+
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      const nw = rect.width;
+      const nh = nw / aspect;
+      if (!nw) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(nw * dpr);
+      canvas!.height = Math.round(nh * dpr);
+      canvas!.style.aspectRatio = `${aspect}`;
+      if (w && px) {
+        const sx = nw / w, sy = nh / h;
+        for (let i = 0; i < n; i++) { px[i] *= sx; py[i] *= sy; }
+      }
+      w = nw; h = nh;
+      size = Math.max(1, Math.sqrt((w * h * 0.33) / Math.max(n, 1)) * 1.25);
+      if (reduceMotion) draw();
+    }
+
+    function sample(img: HTMLImageElement) {
+      const sw = img.naturalWidth, sh = img.naturalHeight;
+      const off = document.createElement('canvas');
+      off.width = sw; off.height = sh;
+      const octx = off.getContext('2d', { willReadFrequently: true })!;
+      octx.drawImage(img, 0, 0);
+      const data = octx.getImageData(0, 0, sw, sh).data;
+
+      // Find ink pixels (dark) and their bounding box, step 2 for speed.
+      const step = 2;
+      const pts: number[] = [];
+      let minX = sw, minY = sh, maxX = 0, maxY = 0;
+      for (let y = 0; y < sh; y += step) {
+        for (let x = 0; x < sw; x += step) {
+          const i = (y * sw + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          if (lum < 110 && data[i + 3] > 128) {
+            pts.push(x, y);
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const bw = maxX - minX, bh = maxY - minY;
+      aspect = bw / bh;
+
+      const total = pts.length / 2;
+      const keep = Math.min(1, MAX_PARTICLES / total);
+      const sel: number[] = [];
+      for (let i = 0; i < total; i++) {
+        if (Math.random() <= keep) sel.push(pts[i * 2], pts[i * 2 + 1]);
+      }
+      n = sel.length / 2;
+      hx = new Float32Array(n); hy = new Float32Array(n);
+      px = new Float32Array(n); py = new Float32Array(n);
+      vx = new Float32Array(n); vy = new Float32Array(n);
+      stiff = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        hx[i] = (sel[i * 2] - minX) / bw;
+        hy[i] = (sel[i * 2 + 1] - minY) / bh;
+        stiff[i] = 0.035 + Math.random() * 0.05;
+      }
+    }
+
+    function scatter(power: number) {
+      // Throw every particle outward from the center with random spin.
+      const cx = w / 2, cy = h / 2;
+      for (let i = 0; i < n; i++) {
+        const dx = px[i] - cx, dy = py[i] - cy;
+        const d = Math.hypot(dx, dy) || 1;
+        const a = Math.random() * Math.PI * 2;
+        const p = power * (0.4 + Math.random());
+        vx[i] += (dx / d) * p + Math.cos(a) * p * 0.6;
+        vy[i] += (dy / d) * p + Math.sin(a) * p * 0.6;
+      }
+    }
+
+    function burstAt(x: number, y: number, radius: number, power: number) {
+      for (let i = 0; i < n; i++) {
+        const dx = px[i] - x, dy = py[i] - y;
+        const d = Math.hypot(dx, dy);
+        if (d < radius) {
+          const f = (1 - d / radius) * power;
+          vx[i] += (dx / (d || 1)) * f * (0.5 + Math.random());
+          vy[i] += (dy / (d || 1)) * f * (0.5 + Math.random());
+        }
+      }
+    }
+
+    function step() {
+      const radius = Math.max(40, w * 0.11);
+      const r2 = radius * radius;
+      for (let i = 0; i < n; i++) {
+        const tx = hx[i] * w, ty = hy[i] * h;
+        vx[i] += (tx - px[i]) * stiff[i];
+        vy[i] += (ty - py[i]) * stiff[i];
+        if (pointer.active) {
+          const dx = px[i] - pointer.x, dy = py[i] - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < r2 && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const f = (1 - d / radius) * 2.2;
+            vx[i] += (dx / d) * f;
+            vy[i] += (dy / d) * f;
+          }
+        }
+        vx[i] *= 0.84; vy[i] *= 0.84;
+        px[i] += vx[i]; py[i] += vy[i];
+      }
+      if (mix < 1) mix = Math.min(1, mix + 0.025);
+    }
+
+    function draw() {
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx!.clearRect(0, 0, w, h);
+      const r = Math.round(fromColor[0] + (toColor[0] - fromColor[0]) * mix);
+      const g = Math.round(fromColor[1] + (toColor[1] - fromColor[1]) * mix);
+      const b = Math.round(fromColor[2] + (toColor[2] - fromColor[2]) * mix);
+      ctx!.fillStyle = `rgb(${r},${g},${b})`;
+      ctx!.beginPath();
+      const half = size / 2;
+      for (let i = 0; i < n; i++) ctx!.rect(px[i] - half, py[i] - half, size, size);
+      ctx!.fill();
+    }
+
+    let raf = 0, visible = true;
+    function loop() {
+      step();
+      draw();
+      raf = visible ? requestAnimationFrame(loop) : 0;
+    }
+
+    function start() {
+      resize();
+      if (reduceMotion) {
+        for (let i = 0; i < n; i++) { px[i] = hx[i] * w; py[i] = hy[i] * h; }
+        draw();
+        return;
+      }
+      // Start scattered so the logo assembles itself.
+      for (let i = 0; i < n; i++) {
+        px[i] = Math.random() * w;
+        py[i] = Math.random() * h;
+      }
+      loop();
+
+      const local = (e: PointerEvent) => {
+        const r = canvas!.getBoundingClientRect();
+        pointer.x = ((e.clientX - r.left) / r.width) * w;
+        pointer.y = ((e.clientY - r.top) / r.height) * h;
+      };
+      canvas!.addEventListener('pointermove', (e) => { local(e); pointer.active = true; });
+      canvas!.addEventListener('pointerleave', () => { pointer.active = false; });
+      canvas!.addEventListener('pointerup', (e) => {
+        local(e);
+        burstAt(pointer.x, pointer.y, w * 0.3, 14);
+        if (e.pointerType !== 'mouse') pointer.active = false;
+      });
+      canvas!.addEventListener('pointercancel', () => { pointer.active = false; });
+
+      // Theme toggle: burst apart and reform in the new color.
+      new MutationObserver(() => {
+        fromColor = toColor;
+        toColor = isDark() ? INK_DARK : INK_LIGHT;
+        mix = 0;
+        scatter(9);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !raf) loop();
+      }).observe(canvas!);
+    }
+
+    window.addEventListener('resize', resize);
+
+    const img = new Image();
+    img.onload = () => { sample(img); start(); };
+    img.src = root.dataset.src || '/images/Logo_Light.png';
+  }
+</script>

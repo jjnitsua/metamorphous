@@ -1,0 +1,65 @@
+---
+interface Props {
+  seriesId: string;
+  slugs: string[];
+  title: string;
+}
+const { seriesId, slugs, title } = Astro.props;
+---
+
+<section
+  class="series-finale hidden mt-12 pt-8 border-t border-sage/30"
+  data-series={seriesId}
+  data-slugs={JSON.stringify(slugs)}
+>
+  <h2 class="text-2xl font-heading font-semibold text-dark dark:text-cream text-center">
+    You collected every butterfly
+  </h2>
+  <p class="text-center text-dark/70 dark:text-cream/70 mt-2">
+    You finished all of <em>{title}</em>. Here is your reward.
+  </p>
+  <canvas
+    role="img"
+    aria-label="A large, colourful butterfly"
+    class="w-full h-64 md:h-96 mt-4"
+    style="touch-action: pan-y;"
+  ></canvas>
+  <p class="finale-hint text-center text-sm italic text-brown dark:text-sage" aria-live="polite"></p>
+</section>
+
+<script>
+  import { isComplete } from '../scripts/collection';
+  import { createButterflyStage } from '../scripts/butterflyStage';
+
+  document.querySelectorAll<HTMLElement>('.series-finale').forEach((el) => {
+    const seriesId = el.dataset.series || '';
+    const slugs: string[] = JSON.parse(el.dataset.slugs || '[]');
+    const canvas = el.querySelector('canvas') as HTMLCanvasElement;
+    const hint = el.querySelector('.finale-hint') as HTMLElement;
+    let mounted = false;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show() {
+      el.classList.remove('hidden');
+      if (!mounted) {
+        mounted = true;
+        createButterflyStage({ canvas, hint, grand: true });
+      }
+    }
+
+    // Already complete when the page loads: show right away.
+    if (isComplete(seriesId, slugs)) show();
+
+    // Just completed: let the normal butterfly have its moment first.
+    document.addEventListener('butterflies:changed', (e) => {
+      const detail = (e as CustomEvent).detail || {};
+      if (detail.seriesId !== seriesId) return;
+      if (!isComplete(seriesId, slugs)) { el.classList.add('hidden'); return; }
+      if (!el.classList.contains('hidden')) return;
+      setTimeout(() => {
+        show();
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }, 3500);
+    });
+  });
+</script>

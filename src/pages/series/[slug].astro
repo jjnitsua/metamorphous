@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { getSeriesPosts } from '../../lib/series';
 import { getReadTime } from '../../lib/readTime';
+import CollectionShelf from '../../components/CollectionShelf.astro';
+import SeriesFinale from '../../components/SeriesFinale.astro';
+import ButterflyIcon from '../../components/ButterflyIcon.astro';
 
 export async function getStaticPaths() {
   const all = await getCollection('series');
@@ -12,6 +15,7 @@ export async function getStaticPaths() {
 const { series } = Astro.props;
 const { Content } = await render(series);
 const posts = await getSeriesPosts(series.id);
+const quizzed = posts.filter((p) => (p.data.quiz ?? []).length > 0);
 const section = series.data.category.charAt(0).toUpperCase() + series.data.category.slice(1);
 ---
 
@@ -41,6 +45,15 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
       <Content />
     </div>
 
+    {quizzed.length > 0 && (
+      <div class="mb-8 p-5 rounded-2xl border border-sage/30 bg-tan/40 dark:bg-brown/20">
+        <p class="text-sm text-dark/70 dark:text-cream/70 mb-3">
+          Finish the optional recall questions at the end of each part to collect its butterfly.
+        </p>
+        <CollectionShelf seriesId={series.id} slots={quizzed.map((p) => ({ id: p.id, title: p.data.title }))} resettable />
+      </div>
+    )}
+
     {posts.length === 0 ? (
       <p class="text-dark/60 dark:text-cream/60 text-lg">No parts published yet — check back soon!</p>
     ) : (
@@ -51,7 +64,7 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
               <span class="shrink-0 w-10 h-10 flex items-center justify-center rounded-full border border-sage/40 text-brown dark:text-sage font-semibold">
                 {post.data.seriesOrder ?? i + 1}
               </span>
-              <span class="block">
+              <span class="block flex-1">
                 <span class="block text-lg font-heading font-semibold text-dark dark:text-cream group-hover:text-brown dark:group-hover:text-sage transition-colors">
                   {post.data.title}
                 </span>
@@ -62,10 +75,26 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
                   {getReadTime(post.body || '')} min read
                 </span>
               </span>
+              {(post.data.quiz ?? []).length > 0 && (
+                <span
+                  data-slot
+                  data-series={series.id}
+                  data-post={post.id}
+                  data-collected="false"
+                  title="Butterfly collected"
+                  class="shrink-0 self-center text-brown dark:text-sage opacity-0 data-[collected=true]:opacity-100 transition-opacity duration-500"
+                >
+                  <ButterflyIcon class="w-6 h-6" />
+                </span>
+              )}
             </a>
           </li>
         ))}
       </ol>
+    )}
+
+    {quizzed.length > 0 && (
+      <SeriesFinale seriesId={series.id} slugs={quizzed.map((p) => p.id)} title={series.data.title} />
     )}
 
   </main>

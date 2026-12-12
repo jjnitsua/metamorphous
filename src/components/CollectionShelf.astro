@@ -1,0 +1,45 @@
+---
+import ButterflyIcon from './ButterflyIcon.astro';
+
+interface Props {
+  seriesId: string;
+  slots: { id: string; title: string }[];
+  resettable?: boolean;
+}
+const { seriesId, slots, resettable = false } = Astro.props;
+const slugs = slots.map((s) => s.id);
+---
+
+<div class="collection-shelf flex flex-wrap items-center gap-x-5 gap-y-2" data-series={seriesId}>
+  <div class="flex items-center gap-2" role="list" aria-label="Butterflies collected in this series">
+    {slots.map((s) => (
+      <span
+        role="listitem"
+        title={s.title}
+        data-slot
+        data-series={seriesId}
+        data-post={s.id}
+        data-collected="false"
+        class="text-brown dark:text-sage opacity-25 data-[collected=true]:opacity-100 transition-opacity duration-500"
+      >
+        <ButterflyIcon class="w-7 h-7" />
+      </span>
+    ))}
+  </div>
+  <p class="text-sm text-brown dark:text-sage">
+    <span data-count data-series={seriesId} data-slugs={JSON.stringify(slugs)}>0</span>
+    of {slots.length} {slots.length === 1 ? 'butterfly' : 'butterflies'} collected
+  </p>
+  {resettable && (
+    <button type="button" class="shelf-reset text-xs underline underline-offset-2 text-brown/70 dark:text-sage/70 hover:text-dark dark:hover:text-cream cursor-pointer" data-series={seriesId}>
+      reset
+    </button>
+  )}
+</div>
+
+<script>
+  import { reset } from '../scripts/collection';
+  document.querySelectorAll<HTMLButtonElement>('.shelf-reset').forEach((btn) => {
+    btn.addEventListener('click', () => reset(btn.dataset.series || ''));
+  });
+</script>
