@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 const series = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/series' }),
   schema: z.object({
+    plannedParts: z.number().int().positive().optional(),
     title: z.string(),
     description: z.string(),
     category: z.enum(['casual', 'technical']),
@@ -21,6 +22,7 @@ const posts = defineCollection({
     author: z.string().default('austin'),
     series: reference('series').optional(),
     seriesOrder: z.number().nullable().default(null),
+    showIndex: z.boolean().default(false),
     draft: z.boolean().default(false),
     // Optional active-recall questions. Answering them unlocks a butterfly (series posts only).
     quiz: z

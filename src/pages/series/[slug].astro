@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
-import { getSeriesPosts } from '../../lib/series';
+import { getSeriesPosts, publicationCount } from '../../lib/series';
 import { getReadTime } from '../../lib/readTime';
 import CollectionShelf from '../../components/CollectionShelf.astro';
 import SeriesFinale from '../../components/SeriesFinale.astro';
@@ -31,7 +31,7 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
 
     <header class="mb-10">
       <p class="text-sm text-brown dark:text-sage mb-2">
-        Series · {section} · {posts.length} {posts.length === 1 ? 'part' : 'parts'}
+        Series · {section} · {publicationCount(series, posts.length)}
       </p>
       <h1 class="text-3xl md:text-4xl font-heading font-bold text-dark dark:text-cream mb-4 leading-tight">
         {series.data.title}
@@ -50,7 +50,7 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
         <p class="text-sm text-dark/70 dark:text-cream/70 mb-3">
           Finish the optional recall questions at the end of each part to collect its butterfly.
         </p>
-        <CollectionShelf seriesId={series.id} slots={quizzed.map((p) => ({ id: p.id, title: p.data.title }))} resettable />
+        <CollectionShelf plannedParts={series.data.plannedParts} seriesId={series.id} slots={quizzed.map((p) => ({ id: p.id, title: p.data.title }))} resettable />
       </div>
     )}
 
@@ -93,7 +93,7 @@ const section = series.data.category.charAt(0).toUpperCase() + series.data.categ
       </ol>
     )}
 
-    {quizzed.length > 0 && (
+    {quizzed.length >= (series.data.plannedParts ?? 1) && (
       <SeriesFinale seriesId={series.id} slugs={quizzed.map((p) => p.id)} title={series.data.title} />
     )}
 

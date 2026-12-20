@@ -4,12 +4,13 @@ import SeriesFinale from './SeriesFinale.astro';
 
 interface Props {
   seriesId: string;
+  plannedParts?: number;
   seriesTitle: string;
   postId: string;
   slots: { id: string; title: string }[];
   quiz: { question: string; options: string[]; answer: number; explanation: string }[];
 }
-const { seriesId, seriesTitle, postId, slots, quiz } = Astro.props;
+const { plannedParts, seriesId, seriesTitle, postId, slots, quiz } = Astro.props;
 ---
 
 <section
@@ -57,10 +58,12 @@ const { seriesId, seriesTitle, postId, slots, quiz } = Astro.props;
   <p class="stage-hint text-center text-sm italic text-brown dark:text-sage mt-2" aria-live="polite"></p>
 
   <div class="mt-6 flex justify-center">
-    <CollectionShelf seriesId={seriesId} slots={slots} />
+    <CollectionShelf plannedParts={plannedParts} seriesId={seriesId} slots={slots} />
   </div>
 
-  <SeriesFinale seriesId={seriesId} slugs={slots.map((s) => s.id)} title={seriesTitle} />
+  {slots.length >= (plannedParts ?? 1) && (
+    <SeriesFinale seriesId={seriesId} slugs={slots.map((s) => s.id)} title={seriesTitle} />
+  )}
 </section>
 
 <script>

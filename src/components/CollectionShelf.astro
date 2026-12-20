@@ -3,15 +3,17 @@ import ButterflyIcon from './ButterflyIcon.astro';
 
 interface Props {
   seriesId: string;
+  plannedParts?: number;
   slots: { id: string; title: string }[];
   resettable?: boolean;
 }
-const { seriesId, slots, resettable = false } = Astro.props;
+const { plannedParts, seriesId, slots, resettable = false } = Astro.props;
+const total = Math.max(plannedParts ?? 0, slots.length);
 const slugs = slots.map((s) => s.id);
 ---
 
 <div class="collection-shelf flex flex-wrap items-center gap-x-5 gap-y-2" data-series={seriesId}>
-  <div class="flex items-center gap-2" role="list" aria-label="Butterflies collected in this series">
+  <div class="flex flex-wrap items-center gap-2" role="list" aria-label="Butterflies collected in this series">
     {slots.map((s) => (
       <span
         role="listitem"
@@ -25,10 +27,15 @@ const slugs = slots.map((s) => s.id);
         <ButterflyIcon class="w-7 h-7" />
       </span>
     ))}
+    {Array.from({ length: total - slots.length }, (_, i) => (
+      <span role="listitem" aria-label={`Part ${slots.length + i + 1} pending`} class="text-brown dark:text-sage opacity-25">
+        <ButterflyIcon class="w-7 h-7" />
+      </span>
+    ))}
   </div>
   <p class="text-sm text-brown dark:text-sage">
     <span data-count data-series={seriesId} data-slugs={JSON.stringify(slugs)}>0</span>
-    of {slots.length} {slots.length === 1 ? 'butterfly' : 'butterflies'} collected
+    of {total} {total === 1 ? 'butterfly' : 'butterflies'} collected
   </p>
   {resettable && (
     <button type="button" class="shelf-reset text-xs underline underline-offset-2 text-brown/70 dark:text-sage/70 hover:text-dark dark:hover:text-cream cursor-pointer" data-series={seriesId}>

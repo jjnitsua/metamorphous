@@ -16,7 +16,8 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = post.data.showIndex ? headings.filter(({ depth }) => depth === 2) : [];
 
 const readTime = getReadTime(post.body || '');
 const seriesCtx = await getSeriesContext(post);
@@ -28,6 +29,7 @@ const quizzed = seriesCtx
 const showEnding = !!seriesCtx && (post.data.quiz ?? []).length > 0;
 
 const formattedDate = post.data.date.toLocaleDateString('en-US', {
+  timeZone: 'UTC',
   year: 'numeric',
   month: 'long',
   day: 'numeric',
@@ -62,6 +64,17 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
         </a>
       )}
     </header>
+
+    {sections.length > 0 && (
+      <nav aria-label="In this post" class="mb-10 rounded-xl bg-tan/50 p-5 dark:bg-brown/20">
+        <p class="mb-2 font-heading text-lg font-bold text-dark dark:text-cream">In this post</p>
+        <ol class="space-y-1 text-brown dark:text-sage">
+          {sections.map(({ slug, text }) => (
+            <li><a class="inline-block py-1 underline underline-offset-4 hover:text-dark dark:hover:text-cream" href={`#${slug}`}>{text}</a></li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
     <!-- Post Content -->
 <article class="
@@ -108,6 +121,7 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
     {showEnding && seriesCtx && (
       <PostEnding
         seriesId={seriesCtx.series.id}
+        plannedParts={seriesCtx.series.data.plannedParts}
         seriesTitle={seriesCtx.series.data.title}
         postId={post.id}
         slots={quizzed.map((p) => ({ id: p.id, title: p.data.title }))}

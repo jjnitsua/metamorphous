@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import { getCollection } from 'astro:content';
 import { getReadTime } from '../lib/readTime';
-import { getSeriesContext, getSectionSeries } from '../lib/series';
+import { getSeriesContext, getSectionSeries, publicationCount } from '../lib/series';
 
 const posts = (await getCollection('posts'))
   .filter((post) => post.data.category === 'casual' && !post.data.draft)
@@ -30,7 +30,7 @@ const sectionSeries = await getSectionSeries('casual');
         <span class="text-brown dark:text-sage">Series:</span>
         {sectionSeries.map(({ series, count }) => (
           <a href={`/series/${series.id}/`} class="px-3 py-1 rounded-full border border-sage/30 text-brown dark:text-sage hover:border-sage/60 hover:text-dark dark:hover:text-cream transition-colors">
-            {series.data.title} · {count} {count === 1 ? 'part' : 'parts'}
+            {series.data.title} · {publicationCount(series, count)}
           </a>
         ))}
       </div>
@@ -50,7 +50,7 @@ const sectionSeries = await getSectionSeries('casual');
             slug={post.id}
             readTime={getReadTime(post.body || '')}
             category={post.data.category}
-            series={postSeries[i] ? { title: postSeries[i].series.data.title, part: postSeries[i].part } : undefined}
+            series={postSeries[i] ? { title: postSeries[i].series.data.title, part: postSeries[i].part, total: postSeries[i].total } : undefined}
           />
         ))}
       </div>

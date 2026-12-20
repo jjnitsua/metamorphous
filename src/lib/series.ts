@@ -3,6 +3,13 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 type Post = CollectionEntry<'posts'>;
 type Series = CollectionEntry<'series'>;
 
+export function publicationCount(series: Series, count: number): string {
+  const planned = series.data.plannedParts;
+  return planned
+    ? `${count} of ${Math.max(count, planned)} parts published`
+    : `${count} ${count === 1 ? 'part' : 'parts'}`;
+}
+
 function byOrder(a: Post, b: Post): number {
   const ao = a.data.seriesOrder ?? Infinity;
   const bo = b.data.seriesOrder ?? Infinity;
@@ -51,7 +58,7 @@ export async function getSeriesContext(post: Post) {
   return {
     series,
     part: index + 1,
-    total: parts.length,
+    total: Math.max(series.data.plannedParts ?? 0, parts.length),
     prev: parts[index - 1] ?? null,
     next: parts[index + 1] ?? null,
   };
