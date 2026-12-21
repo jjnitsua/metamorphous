@@ -54,24 +54,28 @@ The kernel is the central part of the operating system. It manages resources and
 
 A *process* is a running instance of a program. If you start two copies of the same text editor, each can work on a different file. You’ve installed one program, but the kernel now has two processes to manage.
 
-- **CPU** — When does each process get to run, and for how long?
-- **Memory** — Which areas of memory can each process access?
-- **Devices** — How does each process send data to the drive?
-- **File permissions** — Can each process read or modify the file you selected?
+* **CPU**<br>
+  When does each process get to run, and for how long?
+* **Memory**<br>
+  Which areas of memory can each process access?
+* **Devices**<br>
+  How does each process send data to the drive?
+* **File permissions**<br>
+  Can each process read or modify the file you selected?
 
 ### Is Linux a kernel or an operating system?
 
-Strictly speaking, [Linux is the kernel](https://www.debian.org/releases/stable/amd64/ch01s02.en.html). So what else do you get when you install Linux?
+Strictly speaking, Linux is the kernel. So what else do you get when you install Linux?
 
 Take the network connection your browser used to download that file. The kernel communicates with the network adapter through a *device driver*, software that knows how to operate that particular hardware. Many Linux drivers run as part of the kernel.
 
-Now think about how you joined the network. You probably picked a Wi-Fi network from a list and entered a password. A settings program displayed the list, and a background service handled the connection. Both run outside the kernel.
+Now think about how you joined the network. You probably picked a wireless network from a list and entered a password. A settings program displayed the list, and a background service handled the connection. Both run outside the kernel.
 
 **The operating system includes all of these parts.** It combines the kernel and its drivers with system utilities, background services and libraries (collections of code that programs can share). Together they give you a system you can log in to, configure and use to run applications.
 
 ### What is a Linux distribution?
 
-The people behind [Debian](https://www.debian.org/intro/about), Ubuntu and Fedora each take the Linux kernel, choose the software to go with it, configure and test the pieces together, and provide a way to install and update them. Each project’s packaged system is called a *Linux distribution*, or *distro* for short.
+The people behind Debian, Ubuntu and Fedora each take the Linux kernel, choose the software to go with it, configure and test the pieces together, and provide a way to install and update them. Each project’s packaged system is called a *Linux distribution*, or *distro* for short.
 
 That’s why “I use Linux” and “I use Debian” can both describe the same computer. The first tells you which kernel it runs. The second tells you which distribution you installed.
 
@@ -87,8 +91,8 @@ On Linux, we can run the two programs under separate accounts. We can make the r
 
 What happens if the network monitor tries to open the file anyway?
 
-1. The program asks the kernel to open the file. This type of request is called a [system call](https://man7.org/linux/man-pages/man2/syscalls.2.html).
-2. The kernel checks the program’s account and the [permissions on the file](https://man7.org/linux/man-pages/man7/path_resolution.7.html).
+1. The program asks the kernel to open the file. This type of request is called a system call.
+2. The kernel checks the program’s account and the permissions on the file.
 3. The account has no permission to read the file and no special privileges to override that restriction. The kernel denies the request.
 
 If both programs ran under the file owner’s account, the same check would let both of them open the file. That’s why the choice of account matters.
@@ -97,7 +101,7 @@ If both programs ran under the file owner’s account, the same check would let 
 
 Ordinary applications run in *user space*. Most of the system utilities and services that come with Debian also run in user space.
 
-The kernel runs with a [higher level of privilege](https://docs.kernel.org/process/threat-model.html). The processor allows it to perform operations that ordinary programs can’t. For example, the kernel can configure which parts of memory a program can access and restrict direct access to hardware.
+The kernel runs with a higher level of privilege. The processor allows it to perform operations that ordinary programs can’t. For example, the kernel can configure which parts of memory a program can access and restrict direct access to hardware.
 
 This separation is useful even if there’s a security problem in the network monitor. Someone who takes control of that program still has to work within the permissions it has.
 
@@ -105,7 +109,7 @@ This separation is useful even if there’s a security problem in the network mo
 
 “Permission denied” is the answer we wanted for the network monitor. Suppose the device installs an update overnight, restarts and gives the records application that same answer.
 
-The records could still be private and intact. We’d have failed to meet one of the [three basic goals of information security](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf).
+The records could still be private and intact. We’d have failed to meet one of the three basic goals of information security.
 
 | Goal | What does it mean for our device? |
 | --- | --- |
@@ -125,11 +129,11 @@ The permissions are still stored on the drive. But the person who controls the o
 
 This is an example of a *threat model*. We identify what we want to protect, who might interfere with it and what access they have. Changing one assumption about their access can change the protection we need.
 
-To keep the records private if the drive is stolen, we can [encrypt them](https://docs.kernel.org/filesystems/fscrypt.html#offline-attacks). Someone who takes the drive can still copy the encrypted data, but they’ll need the key to read it. That leaves us with a practical question. How does a device that restarts unattended get the key without making it available to whoever takes the drive?
+To keep the records private if the drive is stolen, we can encrypt them. Someone who takes the drive can still copy the encrypted data, but they’ll need the key to read it. That leaves us with a practical question. How does a device that restarts unattended get the key without making it available to whoever takes the drive?
 
 ## 5. What if the kernel itself is compromised?
 
-We can now return to the two lists of running programs. On Linux, the kernel provides information about running processes through a special directory called [`/proc`](https://docs.kernel.org/filesystems/proc.html). Suppose both tools use that directory.
+We can now return to the two lists of running programs. On Linux, the kernel provides information about running processes through a special directory called `/proc`. Suppose both tools use that directory.
 
 Here’s what they might show for three processes on our device if someone modified the kernel to hide one of them.
 
@@ -141,7 +145,7 @@ Here’s what they might show for three processes on our device if someone modif
 
 Both tools could display every entry they received. Their agreement tells us very little about whether the kernel left anything out.
 
-A [rootkit](https://attack.mitre.org/techniques/T1014/) is software designed to conceal malicious activity on a system. A kernel-level rootkit can do this by hiding processes from the programs that monitor them.
+A rootkit is software designed to conceal malicious activity on a system. A rootkit running inside the kernel can do this by hiding processes from the programs that monitor them.
 
 ## 6. Who checks the kernel?
 
