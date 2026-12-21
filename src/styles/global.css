@@ -13,3 +13,33 @@
   --font-heading: 'Lora', serif;
   --font-body: 'Inter', sans-serif;
 }
+
+/* Optional explanations inside Markdown posts. */
+@layer components {
+  .prose details {
+    @apply my-6 rounded-xl border border-sage/60 bg-tan/50 px-4 dark:bg-brown/20 sm:px-5;
+    overflow-wrap: anywhere;
+  }
+  .prose details > summary {
+    @apply cursor-pointer py-4 font-heading font-bold text-brown dark:text-cream;
+  }
+  .prose details > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .prose details[open] {
+    @apply pb-4;
+  }
+  .prose details[open] > summary {
+    @apply border-b border-sage/50;
+  }
+  .prose details > :last-child {
+    margin-bottom: 0;
+  }
+  .prose details th {
+    color: inherit;
+  }
+  .prose details th, .prose details td {
+    @apply align-top;
+  }
+}
