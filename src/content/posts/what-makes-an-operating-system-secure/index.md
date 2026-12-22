@@ -152,5 +152,3 @@ A rootkit is software designed to conceal malicious activity on a system. A root
 The kernel we’re asking for the list is also the one we’re relying on to keep unauthorized programs out of the records.
 
 If someone replaces the kernel on the drive, we’d like to detect the change before the replacement runs. What software is already running at that point, and how does it decide which kernel to load?
-
-That’s where we’ll start in the next post, *What Happens When You Turn On a Computer?*

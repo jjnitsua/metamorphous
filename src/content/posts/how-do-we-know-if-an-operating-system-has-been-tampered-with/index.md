@@ -1,7 +1,7 @@
 ---
 title: "How Do We Know If an Operating System Has Been Tampered With?"
 description: "If I replace the Linux kernel on your laptop and save a new hash beside it, how can GRUB tell whether Debian signed the kernel it’s about to start?"
-date: 2026-12-21
+date: 2026-11-21
 author: Austin
 category: technical
 tags: [Operating Systems, Linux, GRUB, Hashing, Digital Signatures]
@@ -10,13 +10,13 @@ seriesOrder: 3
 showIndex: true
 draft: false
 quiz:
-  - question: "GRUB calculates the hash of the kernel and gets exactly the value in the file beside it. What do we know?"
+  - question: "Before lending me your laptop, you save the hash of your Linux kernel in a file on the same drive. I can modify both files. When you get your laptop back, GRUB calculates the hash of the kernel and finds that it matches the saved hash. What can you conclude?"
     options:
-      - "Debian released this kernel."
-      - "The kernel agrees with the saved hash."
-      - "The kernel hasn’t changed since you lent me the laptop."
+      - "The kernel is the same one you had before lending me the laptop."
+      - "The kernel matches the saved hash, but I could have replaced both."
+      - "The kernel is an authentic copy released by Debian."
     answer: 1
-    explanation: "I could have replaced both files. You still need to know who supplied the saved hash."
+    explanation: "I could have modified the kernel, calculated its new hash and replaced the hash you saved. The comparison would still succeed. You need a way to establish that the expected hash is the one you originally saved."
   - question: "I sign my kernel with my own private key. Which key should GRUB use to check whether Debian signed it?"
     options:
       - "The public key I sent along with the kernel."

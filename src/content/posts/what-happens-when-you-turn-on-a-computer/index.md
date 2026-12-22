@@ -294,5 +294,3 @@ Why does it matter when we catch the change? Suppose the modified kernel hides a
 GRUB has an opportunity we’ve lost by the time we log in. It can check the contents of the kernel file *before any of the code in that file runs*.
 
 What could we give GRUB to compare the file against? We could keep a copy of the original kernel alongside it. But if someone can replace the kernel, what’s to stop them from replacing our copy too?
-
-We’ll pick up that question in the next post, *Hashing, Encryption and Digital Signatures Explained*.
